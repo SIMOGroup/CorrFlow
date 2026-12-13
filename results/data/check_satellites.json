@@ -1,0 +1,100 @@
+{
+  "grid": {
+    "satellite_rows": 210,
+    "satellite_cols": 180,
+    "largest_centre_offset_deg": 6.103516625444172e-06,
+    "ok": true
+  },
+  "labels": {
+    "imerg": {
+      "days": 731,
+      "days_with_unexpected_labels": 0,
+      "first_bad": [],
+      "status": {
+        "permanent": 30672,
+        "provisional": 4416
+      },
+      "ok": true
+    },
+    "gsmap": {
+      "days": 731,
+      "days_with_unexpected_labels": 0,
+      "first_bad": [],
+      "status": {
+        "permanent": 17544
+      },
+      "ok": true
+    }
+  },
+  "alignment": {
+    "hours": 2191,
+    "lag_meaning": "second product at T + lag",
+    "imerg_gsmap": {
+      "hours_with_every_lag": 2145,
+      "mean_corr_by_lag": {
+        "-3": 0.3281,
+        "-2": 0.3969,
+        "-1": 0.4566,
+        "0": 0.4823,
+        "1": 0.4533,
+        "2": 0.3899,
+        "3": 0.3221
+      },
+      "best_lag": 0,
+      "share_of_hours_best_at_lag": {
+        "-3": 0.061,
+        "-2": 0.046,
+        "-1": 0.162,
+        "0": 0.497,
+        "1": 0.155,
+        "2": 0.034,
+        "3": 0.046
+      }
+    },
+    "imerg_era5land": {
+      "hours_with_every_lag": 2191,
+      "mean_corr_by_lag": {
+        "-3": 0.2382,
+        "-2": 0.2482,
+        "-1": 0.2544,
+        "0": 0.254,
+        "1": 0.2465,
+        "2": 0.233,
+        "3": 0.2156
+      },
+      "best_lag": -1,
+      "share_of_hours_best_at_lag": {
+        "-3": 0.21,
+        "-2": 0.148,
+        "-1": 0.14,
+        "0": 0.137,
+        "1": 0.128,
+        "2": 0.105,
+        "3": 0.132
+      }
+    },
+    "gsmap_era5land": {
+      "hours_with_every_lag": 2164,
+      "mean_corr_by_lag": {
+        "-3": 0.3129,
+        "-2": 0.3223,
+        "-1": 0.3217,
+        "0": 0.3211,
+        "1": 0.3171,
+        "2": 0.307,
+        "3": 0.2929
+      },
+      "best_lag": -2,
+      "share_of_hours_best_at_lag": {
+        "-3": 0.234,
+        "-2": 0.135,
+        "-1": 0.112,
+        "0": 0.12,
+        "1": 0.11,
+        "2": 0.118,
+        "3": 0.172
+      }
+    }
+  },
+  "pass": true
+}

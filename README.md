@@ -1,185 +1,191 @@
-# One-step residual flow matching for probabilistic precipitation downscaling
+# CorrFlow: one-step residual flow matching for probabilistic precipitation downscaling
 
-Code for the paper *One-step residual flow matching for probabilistic
-precipitation downscaling: accuracy, dispersion and cost.*
+Code, evaluation hours, result tables and trained models of the paper *One-step residual flow matching for
+probabilistic precipitation downscaling: accuracy, dispersion and cost.*
 
-CorrFlow keeps the two-stage residual decomposition of CorrDiff (a regression
-U-Net for the conditional mean, plus a generative corrector for the residual)
-and replaces the diffusion corrector with conditional flow matching, generating
-each ensemble member in a single Euler step.
+CorrFlow keeps the two-stage residual decomposition of CorrDiff (a regression U-Net for the central field, plus a
+generative corrector for the residual) and replaces the diffusion corrector with conditional flow matching on the
+same backbone and conditioning pathway (each method keeps its own objective, preconditioning and sampler). The paper
+downscales hourly ERA5 precipitation (0.25°) to ERA5-Land (0.1°) over a Vietnam-centered domain and compares, on
+2025: bilinear interpolation, the U-Net alone, CorrDet (a deterministic residual corrector), CorrDiff (50 Heun steps)
+and CorrFlow (one Euler step, and more in a step sweep).
+
+`MANIFEST.md` maps every table and figure of the paper to the script, job file, result file and weights behind it.
+
+**Limitations.** One-step CorrFlow is strongly under-dispersed: it is a fast residual-mean corrector, and its
+ensemble should not be used as calibrated uncertainty. More steps improve the spread but do not make it calibrated.
+The weights were trained on this domain's grid and normalization. Gains against ERA5-Land, the training target, do
+not establish better agreement with observed rainfall, runoff or streamflow.
 
 ## Layout
 
-    modulus_patch/   Changes to NVIDIA Modulus v0.9.0 (see modulus_patch/README.md)
-    preprocessing/   ERA5/ERA5-Land download, de-accumulation, log1p + regrid, zarr store, stats
-    training/        Regression, diffusion, and flow-matching training
-    evaluation/      Scripts that run inference and cache results
-    notebooks/       Renders every paper table and figure from those caches
+    conf/           every setting: one config per model (vietnam_<model>.yaml), the networks (model/), the data
+                    (dataset/), the training procedure shared by every model (training/vietnam.yaml), the
+                    controlled experiment (synthetic/), validation and checkpoint selection (vietnam_selection.yaml)
+    preprocessing/  download ERA5, ERA5-Land, IMERG, GSMaP, CHIRPS and HydroBASINS; build the dataset
+                    (build_dataset.py, the only builder of the paper's dataset) and check it (check_*.py)
+    training/       train.py (one procedure for every model), models.py, losses.py, dataset.py,
+                    synthetic_residual.py (controlled experiment)
+    selection/      validation loss (the same code during training and when re-scoring checkpoints), loss figures
+    evaluation/     predictions, scores, bootstrap intervals, basins, gauges, noise test, controlled experiment,
+                    timing, and every table and figure (evaluation/README.md)
+    slurm/          the job files of the paper's runs on our cluster, kept as a record (see "Paths")
+    runs/           the config and normalization of every trained run (the weights are in the v2.0 release)
+    data/           the 2025 evaluation hours, the 38 basins, the codes of the 189 rain gauges, the normalization
+    results/        the result tables behind the paper (CSV, JSON) and the LaTeX rows of its tables
 
-## Setup
+## 1. Inspect the results (no data, no GPU)
 
-Tested with Python 3.10 and PyTorch 2.1.2 (CUDA 12.1). From the root of this
-repository:
+The seven result tables built by `paper_tables.py` (Tables 3-6, 8, 9 and D.1) and the paired differences quoted in
+the paper can be rebuilt from `results/` with the Python standard library alone:
 
-1. Install PyTorch for your CUDA version (see pytorch.org). For CUDA 12.1:
+    python evaluation/paper_tables.py --boot results/bootstrap --independent results/basins_gauges --out reproduced_tables
+    diff -r reproduced_tables results/tables/main_text      # only costtable_rows.tex is extra in results/
 
-       pip install torch==2.1.2 --index-url https://download.pytorch.org/whl/cu121
+This rebuilds the tables from the stored scores and intervals; it does not recompute the bootstrap, which needs the
+predictions (section 6). The other tables and figures need the inputs listed for them in `MANIFEST.md`.
 
-2. Install the remaining dependencies, pinned to the versions used for the paper:
+## 2. Setup
 
-       pip install -r requirements.txt
+Tested on Linux with Python 3.10, PyTorch 2.1.2 and CUDA 12.1 on NVIDIA H100 GPUs; predictions also run on CPU.
 
-3. Get NVIDIA Modulus v0.9.0, apply the CorrFlow patch, and install it. The
-   `launch` extra is required: every training and evaluation script imports
-   `modulus.launch.logging`, which needs it.
+    python3.10 -m venv .venv && . .venv/bin/activate
+    pip install torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu121
+    pip install -r requirements.txt
+    pip check
 
-       git clone https://github.com/NVIDIA/physicsnemo.git ../modulus
-       git -C ../modulus checkout v0.9.0
-       cp -r modulus_patch/modulus/*  ../modulus/modulus/
-       cp -r modulus_patch/examples/* ../modulus/examples/
-       pip install -e "../modulus[launch]"
+CorrDiff's networks and samplers come unchanged from NVIDIA's released code, `nvidia-modulus==0.9.0` (now
+PhysicsNeMo), installed from PyPI. The CorrFlow and CorrDet networks (`training/models.py`) and all four losses
+(`training/losses.py`) are in this repository.
 
-Then set the environment variable `MODULUS_ROOT` to that clone (see [Paths](#paths)). `modulus_patch/README.md` lists every patched file.
+## 3. Paths
 
-## Data
+Every script and config reads its locations from environment variables, with placeholders as defaults:
 
-| | Product | Resolution |
-|---|---|---|
-| Input | ERA5 hourly total precipitation | 0.25° |
-| Target | ERA5-Land hourly total precipitation | 0.1° |
-| Independent check | IMERG V07 Final run; GSMaP v8, gauge-adjusted | 0.1° |
+    export CORRFLOW_DATA=/absolute/path/to/data       # parent of vietnam_tp_v2/ (the dataset) and of the raw files
+    export CORRFLOW_RUNS=$PWD/runs                    # one folder per trained run, <model>_s<seed>
+    export CORRFLOW_OUT=/absolute/path/to/outputs     # predictions, scores, bootstrap tables, figures
+    export EE_PROJECT=your-earth-engine-project       # only for the Earth Engine downloads
 
-Domain 5.9–25.0°N, 102.1–118.0°E (192 x 160 cells at 0.1°).
-Split: train 2017–2023, validation 2024, evaluation 2025.
+`$CORRFLOW_DATA` holds `vietnam_tp_v2/` (written by `build_dataset.py`), `vietnam/input_tp` and `vietnam/output`
+(raw ERA5 and ERA5-Land), `independent/` (IMERG, GSMaP, CHIRPS, HII) and `hydrobasins/`.
 
-ERA5 and ERA5-Land come from the Copernicus Climate Data Store.
-`preprocessing/download.py` downloads both and expects a CDS API key in `~/.cdsapirc`.
-`preprocessing/download_independent.py` downloads IMERG and GSMaP for 2024–2025 from Google Earth
-Engine; it needs `earthengine-api` and a Google Cloud project with Earth Engine access
-(`--project`, or the environment variable `EE_PROJECT`).
+The job files in `slurm/` are the records of the paper's runs on our cluster. They also use `CORRFLOW_CODE`,
+`CORRFLOW_VENV`, `CORRFLOW_LOGS` and `CORRFLOW_PROVENANCE`, name our partitions and GPU types, and refer to output
+folders named after our jobs (for example `bootstrap_70241`). They show how each result was made; to run elsewhere,
+use the Python commands below or adapt the job files.
 
-The maps (study area and case studies) take their coastlines from GSHHG 2.3.7 at full resolution,
-level 1 (Wessel and Smith, 1996), available from NOAA NCEI; pass the shapefile `GSHHS_f_L1.shp` with
-`--gshhg` to `figure1_study_area.py` and `paper_figures.py`. Borders and rivers come from Natural
-Earth, which cartopy downloads.
+## 4. Data
 
-## Pipeline
+| | Product | Resolution | Source |
+|---|---|---|---|
+| Input | ERA5 hourly total precipitation | 0.25° | Copernicus Climate Data Store |
+| Target | ERA5-Land hourly total precipitation | 0.1° | Copernicus Climate Data Store |
+| External references | IMERG V07 Final run; GSMaP v8, gauge-adjusted | 0.1° | Google Earth Engine |
+| Basin totals | CHIRPS v2.0 daily (as pentads); HydroBASINS v1 level 5 | 0.05°; polygons | Google Earth Engine |
+| Rain gauges | Hydro-Informatics Institute (HII), Thailand, hourly | stations | HII open data |
 
-1. Download: `python preprocessing/download.py`
-2. Preprocess: `preprocessing/preprocess.ipynb` de-accumulates ERA5-Land to hourly
-   totals, applies log1p on each product's native grid, bilinearly regrids ERA5 to
-   the ERA5-Land grid, writes the zarr store, and computes normalization statistics
-   over training-period land pixels only.
-3. Train, regression first, then either corrector on its frozen residuals:
+Domain 5.9–25.0°N, 102.1–118.0°E (192 x 160 cells at 0.1°, 11,870 land cells). Training 2017–2023, validation 2024
+(only the 5,424 hours outside 1 July–17 November 2024, when ERA5 was re-run), evaluation 2025. Disk space: the raw ERA5
+and ERA5-Land files take about 5 GB, the dataset about 30 GB, and the predictions of one model and sampler for every
+hour of 2025 about 5 GB.
 
-       python training/train_corrdiff.py --config-name=vietnam_config_training_regression
-       python training/train_corrdiff.py --config-name=vietnam_config_training_diffusion
-       python training/train_corrflow.py --config-name=vietnam_config_training_corrflow
+    python preprocessing/download.py                       # ERA5 and ERA5-Land; a CDS account and ~/.cdsapirc
+    python preprocessing/build_dataset.py --out $CORRFLOW_DATA/vietnam_tp_v2
+    python preprocessing/check_data.py --data $CORRFLOW_DATA/vietnam_tp_v2 --rules v2 --out checks
+    python preprocessing/download_independent.py --product imerg --end 2025-10-01
+    python preprocessing/download_independent.py --product gsmap
+    python preprocessing/download_independent.py --product chirps
+    python preprocessing/download_basins.py --out $CORRFLOW_DATA/hydrobasins
 
-   This CorrFlow run is seed 0; the paper uses its checkpoint with the lowest validation loss,
-   `FlowUNet.0.20620032.pt`. CorrFlow seeds 1–3 and the deterministic residual corrector CorrDet
-   use `vietnam_config_training_corrflow_revision.yaml`: the same model, a seed per run, a budget of
-   25 million samples and a fixed validation set (`training/fixed_validation.py`) checked every
-   million samples, whose lowest value chooses the checkpoint:
+The Earth Engine downloads need `earthengine authenticate` once and a Google Cloud project registered for Earth
+Engine (`EE_PROJECT` or `--project`). IMERG is used only where both half-hours are Final run; the paper's Final-run
+data end on 30 September 2025, so `--end 2025-10-01` keeps the paper's sample even if later months become Final.
 
-       python training/train_corrflow.py --config-name=vietnam_config_training_corrflow_revision \
-           training.seed=1 model.corrector=flow run.out_dir=$CORRFLOW_OUT/corrflow_seed1
-       python training/train_corrflow.py --config-name=vietnam_config_training_corrflow_revision \
-           training.seed=1 model.corrector=deterministic run.out_dir=$CORRFLOW_OUT/corrdet_seed1
+The HII gauge records come from HII's open data and are placed unchanged in `$CORRFLOW_DATA/independent/hii`:
 
-   `evaluation/rescore_checkpoints.py` scores the checkpoints of a run on the same fixed validation set.
-
-4. Evaluate. The scripts compute and cache; the notebook renders. Run
-   `cache_extremes.py` first, since the ablation needs its
-   `extreme_meta.json`. All four write to `OUT_DIR`. They use the CorrFlow seed 0 checkpoint above.
-
-       python evaluation/cache_extremes.py
-       python evaluation/cache_sample.py
-       python evaluation/solver_ablation.py
-       python evaluation/power_spectra.py
-
-   Then run `notebooks/results.ipynb` top to bottom.
-
-| Script | Produces |
+| File | Download |
 |---|---|
-| `cache_extremes.py` | Heavy-rain subset selection, per-timestep caches, case timestamps |
-| `cache_sample.py` | Broad month-stratified sample scores |
-| `solver_ablation.py` | Solver sweep and latency (`tab6_ablation.csv`) |
-| `power_spectra.py` | Radial power spectra (`psd_results.npz`) |
+| `main_station_metadata.csv` | https://tiservice.hii.or.th/opendata/data_catalog/hourly_rain/0all_stn_metadata.csv |
+| `main_hourly_2025.zip` | https://tiservice.hii.or.th/opendata/data_catalog/hourly_rain/0zip_file/2025.zip |
+| `mou_hourly_2025.zip` | https://tiservice.hii.or.th/opendata/data_catalog_mou/hourly_rain_mou/0zip_file/2025.zip |
 
-The notebook reads these and produces the score tables, reliability diagrams,
-rank histogram, spread-skill plot, per-hour boxplots, and case-study figures.
+`data/hours/` holds the evaluation hours of the paper: `broad.json` (the month-stratified random sample) and
+`heavy_2025.json` (the 2025 hours whose spatial 99th percentile exceeds τ99 = 3.3127 mm/hr, shown as 3.31 in the
+paper), written by `evaluation/data_facts.py` from `sample_idxs.json`.
 
-5. Evaluate as in the paper. The scripts in `evaluation/revision/` add the four CorrFlow runs,
-   CorrDet, bilinear interpolation in mm/hr, scores against IMERG and GSMaP, and 95% intervals from a
-   day-block bootstrap. They read the hour lists and cached predictions of step 4 (set its `OUT_DIR`
-   to `$CORRFLOW_OUT/results`) and take every path from `evaluation/revision/paths.py`. The 2025
-   evaluation year opens only with `--allow-test`, after every checkpoint has been chosen on 2024.
-   From `evaluation/revision/`:
+## 5. Using the trained models
 
-       python predict.py --run $CORRFLOW_OUT/corrflow_seed1 --name corrflow_s1 --split test --allow-test
-       python predict.py --run $CORRFLOW_OUT/corrdet_seed1 --name deterministic_s1 --split test --allow-test
-       python score_sets.py --split test --allow-test --reference era5land \
-           --method unet=cache:unet_mm --method bilinear_mm=bilinear_mm --method corrdiff=cache:cd_mm \
-           --method corrflow_s0=cache:cf_mm --method corrflow_s1=preds:$CORRFLOW_OUT/evaluation/preds/corrflow_s1
-       python bootstrap.py --split test --subset sample --method unet --method corrdiff --method corrflow_s0 \
-           --group corrflow_s0to3=corrflow_s0,corrflow_s1,corrflow_s2,corrflow_s3 \
-           --compare corrflow_s0:corrdiff --out $CORRFLOW_OUT/evaluation/tables/test_sample_vs_era5land.csv
+1. Download the weights of the [v2.0 release](https://github.com/SIMOGroup/CorrFlow/releases/tag/v2.0) and check
+   them: `sha256sum -c SHA256SUMS.txt` (also in this repository).
+2. Put each file in `runs/<run>/best/` under its checkpoint name, without the `<run>_` prefix, for example
+   `runs/corrflow_s0/best/FlowUNet.ema.17600000.pt`. `runs/<run>/` already holds the run's `config.yaml`, which
+   rebuilds the network, and `stats.json`, its normalization. A corrector loads the U-Net it was trained on from
+   `runs/unet_s0/best/`.
+3. Build the dataset as in section 4: the networks take its ERA5 input and land mask, and prediction stops if the
+   dataset's normalization differs from the run's.
+4. Predict, for example the 2025 evaluation hours with one-step CorrFlow:
 
-   Repeat `predict.py` for seeds 2 and 3, `score_sets.py` with `--reference imerg` and `gsmap`, and
-   `bootstrap.py` with `--subset heavy`. Each script documents its options.
+       python evaluation/predict.py --run runs/corrflow_s0 --split test --allow-test
 
-| Script (`evaluation/revision/`) | Produces |
-|---|---|
-| `predict.py`, `unet_later.py` | Predictions of CorrFlow seeds 1–3, CorrDet and the last U-Net checkpoint |
-| `score_sets.py`, `scores.py` | Per-hour scores against ERA5-Land, IMERG or GSMaP |
-| `bootstrap.py` | Score tables with 95% day-block intervals and paired differences |
-| `period_tags.py` | Scores split by period (1 July–17 November against the other months) |
-| `reference_quality.py` | ERA5-Land and ERA5 against IMERG and GSMaP |
-| `noise_sensitivity.py` | Noise cancellation and sensitivity of the trained networks near t = 0 |
-| `steps_sweep.py`, `timing.py` | Sampling steps and solvers; latency of every setting |
-| `year_consistency.py`, `which_side.py`, `ee_era5land_check.py`, `corrdiff_ckpt_check.py` | Checks of the ERA5 and ERA5-Land mismatch in 2024 and of the checkpoints |
-| `figure1_data.py`, `figure1_study_area.py`, `gshhg.py` | Study-area figure; GSHHG coastlines for the maps |
-| `revision_figures.py` | Calibration, trade-off and spectra figures; rows of the cost table |
-| `paper_figures.py` | Case maps and case tables (cells of `notebooks/results.ipynb`) |
-| `check_exceedance.py` | Tests of the derived scores against direct computations |
+   `--device cpu` runs without a GPU (the noise then differs from the GPU's, so members differ from ours while the
+   ensemble mean stays close), `--limit N` keeps the first N hours, and `--steps`, `--solver` and `--members` change
+   the sampler. Members are written in mm/hr to `$CORRFLOW_OUT/predictions/<name>/`. A folder that holds
+   predictions with other settings (or other weights, checked by SHA-256) is refused; use another `--out` or
+   `--name`, or `--overwrite`, which first clears that folder.
+5. Score and bootstrap, for example one-step CorrFlow against CorrDiff on the broad sample:
+
+       python evaluation/predict.py --run runs/corrdiff_s0 --split test --allow-test
+       python evaluation/score_sets.py --split test --allow-test \
+           --method corrflow_s0_euler1=preds:$CORRFLOW_OUT/predictions/corrflow_s0_euler1 \
+           --method corrdiff_s0_heun50=preds:$CORRFLOW_OUT/predictions/corrdiff_s0_heun50
+       python evaluation/bootstrap.py --split test --subset sample --method corrflow_s0_euler1 \
+           --method corrdiff_s0_heun50 --compare corrflow_s0_euler1:corrdiff_s0_heun50 --out sample_scores.csv
+
+## 6. Reproducing the paper
+
+Each script documents its options at the top; `MANIFEST.md` names the script and job file of every result.
+
+1. **Train** one U-Net (seed 0), then two runs of each corrector (seeds 0 and 1) on its frozen output, all with one
+   procedure (`conf/training/vietnam.yaml`: early stopping on the validation loss, EMA weights, at most 20 million
+   samples); the controlled experiment trains one run of each generator on a synthetic residual:
+
+       python training/train.py --config-name vietnam_unet run.out_dir=$CORRFLOW_RUNS/unet_s0 training.seed=0
+       python training/train.py --config-name vietnam_corrflow run.out_dir=$CORRFLOW_RUNS/corrflow_s0 training.seed=0 \
+           training.io.regression_checkpoint_path=$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt
+
+   and likewise `vietnam_corrdet`, `vietnam_corrdiff`, `vietnam_synthetic_corrflow` and `vietnam_synthetic_corrdiff`.
+   Each run keeps its EMA weights with the lowest validation loss in `best/`. Non-finite gradients would be set to
+   finite values before each step (as in CorrDiff's code); this never happened in the paper's runs (column
+   `nonfinite_grad_steps` of `results/training/*_val_history.csv`). A retrained U-Net may choose another
+   checkpoint: pass the file in its `best/` to the correctors.
+2. **Validation checks** on 2024 only (`selection/validation_report.py`): the CorrDiff sampler, the checkpoint
+   check and the precision.
+3. **Predict 2025** (`evaluation/predict.py`): 16 members, member k from noise seed k; the evaluation year opens
+   only with `--allow-test`.
+4. **Score** (`evaluation/score_sets.py`) against ERA5-Land, IMERG and GSMaP, then **bootstrap**
+   (`evaluation/bootstrap.py`): 95% day-block intervals and paired differences, two-run means.
+5. **Basins and gauges**: `evaluation/basins.py`, `basin_scores.py`, `gauges.py`, `independent_bootstrap.py`.
+6. **Controlled experiment**: `evaluation/synthetic_calibration.py`, then `synthetic_eval.py`.
+7. **Noise test, timing, calibration, ROC**: `noise_test.py`, `timing.py`, `calibration_check.py`,
+   `continuous_auc.py`.
+8. **Tables and figures**: `paper_tables.py`, `appendix_tables.py`, `results_figures.py`, `basin_figure.py`,
+   `case_figures.py`, `study_area_figure.py`, `selection/plot_curves.py`.
 
 ## Trained models
 
-The checkpoints used in the paper are attached to the
-[v1.0 release](https://github.com/SIMOGroup/CorrFlow/releases/tag/v1.0): the U-Net (and its last
-checkpoint), CorrDiff, CorrFlow seeds 0–3 and CorrDet, about 500 MB in all. The release notes say which
-result each file belongs to. With them, the evaluation in steps 4 and 5 runs without training. Each file
-name is the original checkpoint name after a model prefix: place it, without the prefix, where
-`evaluation/revision/paths.py` expects it, or pass it with `--checkpoint`. `SHA256SUMS.txt` checks the
-downloads.
+The v2.0 release holds the weights used in the paper, each the EMA weights chosen by the validation loss (about
+42 MB each): the U-Net (seed 0), CorrDet, CorrDiff and CorrFlow (seeds 0 and 1), and the two runs of the controlled
+experiment (seed 0, trained on a synthetic residual). Each file name is `<run>_<checkpoint name>`.
 
-## Paths
+## Earlier version
 
-These scripts and configs use placeholder paths: `/path/to/data`, `/path/to/outputs` and
-`/path/to/modulus`. Set these variables before running:
+The code and checkpoints of an earlier version of this work, built on a patched copy of Modulus, are at the
+[v1.0 tag and release](https://github.com/SIMOGroup/CorrFlow/releases/tag/v1.0). The paper uses the present version.
 
-| File | Variables |
-|---|---|
-| `preprocessing/download.py` | `RAW_INPUT_TP`, `RAW_OUTPUT_DIR` |
-| `preprocessing/preprocess.ipynb` | `RAW_INPUT_TP`, `RAW_OUTPUT_DIR`, `PROCESSED_INPUT`, `PROCESSED_OUTPUT`, `ZARR_DIR` |
-| `preprocessing/viz_utils.py` | `RAW_INPUT_TP`, `RAW_OUTPUT_DIR`, `PROCESSED_OUTPUT` |
-| `training/train_corrdiff.py` | `MODULUS_ROOT`; the run folder is `$CORRFLOW_OUT/<job name>` |
-| `training/train_corrflow.py` | `MODULUS_ROOT`; the run folder is `run.out_dir`, or `$CORRFLOW_OUT/<job name>` |
-| `evaluation/revision/paths.py` | `CORRFLOW_DATA`, `CORRFLOW_OUT` (environment variables; the layout is in the file) |
-| `evaluation/cache_extremes.py`, `cache_sample.py`, `power_spectra.py` | `MODULUS_ROOT`, `ZARR_PATH`, `STATS_PATH`, `REG_CKPT`, `DIFF_CKPT`, `FLOW_CKPT`, `OUT_DIR` |
-| `evaluation/solver_ablation.py` | the same, and `META_DIR` |
-| `notebooks/results.ipynb` | `MODULUS_ROOT`, `ZARR_PATH`, `STATS_PATH`, `RAW_TP_DIR`, `OUT_DIR`, `REG_CKPT`, `DIFF_CKPT`, `FLOW_CKPT` |
-| `<modulus-root>/examples/generative/corrdiff/conf/dataset/vietnam.yaml` and the `vietnam_config_training_*.yaml` files | `data_path`, `stats_path` |
-| `conf/training/vietnam_*_training.yaml`, `conf/training/vietnam_corrdiff_diffusion.yaml` | `regression_checkpoint_path` |
-| `conf/generation/vietnam.yaml`, `conf/generation/vietnamflow.yaml` | the checkpoint file names |
+## License and citation
 
-`MODULUS_ROOT` (an environment variable, or the variable at the top of each script) must point
-at the Modulus v0.9.0 clone with `modulus_patch/` applied; the scripts and `results.ipynb` find the CorrDiff datasets and Hydra configs there, so
-they can be run from any directory. `solver_ablation.py` also accepts
-`--out-dir`.
-
-## License
-
-Apache License 2.0; see `LICENSE`. Files under `modulus_patch/` derive from
-NVIDIA Modulus and retain NVIDIA's copyright headers.
+The code is licensed under the Apache License 2.0 (`LICENSE`); it does not include NVIDIA's code, which is
+installed from PyPI under its own license. The data sources keep their own terms; the trained
+weights and the files in `data/` and `results/` are described in `DATA_LICENSES.md`. `CITATION.cff` gives the
+citation.

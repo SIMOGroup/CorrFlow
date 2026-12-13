@@ -1,0 +1,4 @@
+# Synthetic residual with known spread (training/synthetic_residual.py); scale from evaluation/synthetic_calibration.py.
+scale: 0.1500          # job 69357: real residual RMS 0.1048 on wet land cells, 2,000 training hours, U-Net UNet.ema.1800192
+floor: 0.1
+corr_cells: 2.0

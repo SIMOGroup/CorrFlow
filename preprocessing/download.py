@@ -4,15 +4,16 @@ Requires a CDS API key in ~/.cdsapirc. Existing complete files are skipped.
   ERA5 (input):       one file per year,  RAW_INPUT_TP/era5_sl_tp_{year}.nc
   ERA5-Land (target): one file per month, RAW_OUTPUT_DIR/era5_land_tp_{year}_{month:02d}.nc,
                       plus December of the year before the first year, which the
-                      de-accumulation in preprocess.ipynb needs as a boundary.
+                      de-accumulation in the earlier preprocessing notebook (release v1.0) needs as a boundary.
 """
+import os
 import traceback
 from pathlib import Path
 
 import cdsapi
 
-RAW_INPUT_TP   = Path("/path/to/data/era5")
-RAW_OUTPUT_DIR = Path("/path/to/data/era5_land")
+RAW_INPUT_TP   = Path(os.environ.get("CORRFLOW_DATA", "/path/to/data") + "/vietnam/input_tp")
+RAW_OUTPUT_DIR = Path(os.environ.get("CORRFLOW_DATA", "/path/to/data") + "/vietnam/output")
 
 YEARS = list(range(2017, 2026))
 DAYS  = [f"{d:02d}" for d in range(1, 32)]
@@ -35,6 +36,9 @@ def should_download(path, min_size_mb):
     return False
 
 
+FAILED = []
+
+
 def retrieve(client, dataset, request, out_file):
     print(f"Downloading {out_file.name}")
     try:
@@ -42,6 +46,7 @@ def retrieve(client, dataset, request, out_file):
     except Exception:
         print(f"Failed: {out_file.name}")
         traceback.print_exc()
+        FAILED.append(out_file.name)
 
 
 def download_era5(client):
@@ -82,6 +87,9 @@ def main():
     client = cdsapi.Client()
     download_era5(client)
     download_era5_land(client)
+    if FAILED:
+        raise SystemExit(f"{len(FAILED)} downloads failed: {', '.join(FAILED)}; rerun to retry, then check the files "
+                         "with preprocessing/check_data.py after build_dataset.py")
     print("All downloads complete.")
 
 

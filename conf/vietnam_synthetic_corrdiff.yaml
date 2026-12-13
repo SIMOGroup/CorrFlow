@@ -1,0 +1,5 @@
+# Controlled experiment: CorrDiff trained on a synthetic residual with known spread (conf/synthetic/vietnam.yaml).
+defaults:
+  - vietnam_corrdiff
+  - synthetic: vietnam
+  - _self_

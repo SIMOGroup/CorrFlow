@@ -1,0 +1,8 @@
+# Network of CorrFlow and CorrDet (training/models.py: FlowUNet, DetUNet): CorrDiff's backbone with the same settings
+# as CorrDiff; vietnam_corrdet.yaml sets corrector: deterministic.
+name: corrflow
+hr_mean_conditioning: true      # the condition is [U-Net output, ERA5 input]
+model_args:
+  model_channels: 64
+  channel_mult: [1, 2, 2]
+  attn_resolutions: [16]

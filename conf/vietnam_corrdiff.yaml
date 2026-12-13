@@ -1,0 +1,14 @@
+# CorrDiff corrector. Set run.out_dir, training.seed and training.io.regression_checkpoint_path (the U-Net) on the command line.
+defaults:
+  - dataset/vietnam
+  - model/vietnam_corrdiff_diffusion
+  - training/vietnam
+  - _self_
+
+run:
+  out_dir: null
+
+training:
+  seed: 0
+  io:
+    regression_checkpoint_path: ???

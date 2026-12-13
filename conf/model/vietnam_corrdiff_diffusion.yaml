@@ -1,0 +1,8 @@
+# Network of CorrDiff (training/models.py: EDMPrecondSR around CorrDiff's backbone).
+name: diffusion
+hr_mean_conditioning: true      # the condition is [U-Net output, ERA5 input]
+scale_cond_input: false         # the condition is not scaled by c_in (nvidia-modulus 0.9.0 marks that scaling deprecated)
+model_args:
+  model_channels: 64
+  channel_mult: [1, 2, 2]
+  attn_resolutions: [16]

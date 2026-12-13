@@ -1,0 +1,70 @@
+dataset:
+  data_path: ${oc.env:CORRFLOW_DATA,/path/to/data}/vietnam_tp_v2/vietnam_data.zarr
+  stats_path: ${oc.env:CORRFLOW_DATA,/path/to/data}/vietnam_tp_v2/stats.json
+  time_range:
+  - 2017
+  - 2023
+  input_variables:
+  - tp_coarse
+  output_variables:
+  - tp
+model:
+  name: diffusion
+  hr_mean_conditioning: true
+  scale_cond_input: false
+  model_args:
+    model_channels: 64
+    channel_mult:
+    - 1
+    - 2
+    - 2
+    attn_resolutions:
+    - 16
+training:
+  hp:
+    training_duration: 20000000
+    total_batch_size: 256
+    batch_size_per_gpu: 64
+    lr: 0.0002
+    lr_rampup: 2000000
+    grad_clip_threshold: null
+    ema_halflife: 500000
+    ema_rampup_ratio: 0.05
+  perf:
+    fp_optimizations: amp-bf16
+    dataloader_workers: 6
+    songunet_checkpoint_level: 0
+  io:
+    print_progress_freq: 1000
+    validation_freq: 100000
+    checkpoint_freq: 1000000
+    patience: 2000000
+    regression_checkpoint_path: ${oc.env:CORRFLOW_RUNS,/path/to/runs}/unet_s0/best/UNet.ema.1800192.pt
+  seed: 0
+run:
+  out_dir: ${oc.env:CORRFLOW_RUNS,/path/to/runs}/synthetic_corrdiff_s0
+synthetic:
+  scale: 0.15
+  floor: 0.1
+  corr_cells: 2.0
+# validation (conf/vietnam_selection.yaml)
+validation:
+  data_path: ${oc.env:CORRFLOW_DATA,/path/to/data}/vietnam_tp_v2/vietnam_data.zarr
+  stats_path: ${oc.env:CORRFLOW_DATA,/path/to/data}/vietnam_tp_v2/stats.json
+  time_range:
+  - 2024
+  - 2024
+  input_variables:
+  - tp_coarse
+  output_variables:
+  - tp
+selection:
+  exclude_period:
+  - '2024-07-01'
+  - '2024-11-18'
+  hour_stride: 1
+  batch_size: 32
+  noise_seed: 2024
+  t_points: 4
+  levels: 4
+# deterministic: False

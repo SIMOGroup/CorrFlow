@@ -1,0 +1,87 @@
+{
+  "coverage_rule": 0.95,
+  "levels": {
+    "5": {
+      "basins": 73,
+      "kept": 41,
+      "area_check_polygon_vs_SUB_AREA": {
+        "median": 1.0022514622502856,
+        "min": 1.0000965703473257,
+        "max": 1.003051750757039
+      },
+      "chirps_coverage_of_kept": {
+        "min": 0.9897017122544542
+      },
+      "days_compared": 730,
+      "alignment_corr_by_lag_days": {
+        "chirps_vs_era5land": {
+          "-1": 0.6278,
+          "0": 0.7763,
+          "1": 0.6577
+        },
+        "chirps_vs_gsmap": {
+          "-1": 0.5845,
+          "0": 0.758,
+          "1": 0.5996
+        },
+        "chirps_vs_imerg": {
+          "-1": 0.6419,
+          "0": 0.8639,
+          "1": 0.6416
+        },
+        "gsmap_vs_era5land": {
+          "-1": 0.6625,
+          "0": 0.8085,
+          "1": 0.6684
+        }
+      },
+      "chirps_best_lag": {
+        "chirps_vs_era5land": 0,
+        "chirps_vs_gsmap": 0,
+        "chirps_vs_imerg": 0,
+        "gsmap_vs_era5land": 0
+      }
+    },
+    "6": {
+      "basins": 211,
+      "kept": 138,
+      "area_check_polygon_vs_SUB_AREA": {
+        "median": 1.0022512958832073,
+        "min": 1.0000965703473257,
+        "max": 1.003051750757039
+      },
+      "chirps_coverage_of_kept": {
+        "min": 0.9897017122544542
+      },
+      "days_compared": 730,
+      "alignment_corr_by_lag_days": {
+        "chirps_vs_era5land": {
+          "-1": 0.555,
+          "0": 0.7246,
+          "1": 0.5847
+        },
+        "chirps_vs_gsmap": {
+          "-1": 0.5161,
+          "0": 0.7185,
+          "1": 0.5511
+        },
+        "chirps_vs_imerg": {
+          "-1": 0.5683,
+          "0": 0.83,
+          "1": 0.5772
+        },
+        "gsmap_vs_era5land": {
+          "-1": 0.6306,
+          "0": 0.7902,
+          "1": 0.6145
+        }
+      },
+      "chirps_best_lag": {
+        "chirps_vs_era5land": 0,
+        "chirps_vs_gsmap": 0,
+        "chirps_vs_imerg": 0,
+        "gsmap_vs_era5land": 0
+      }
+    }
+  }
+}

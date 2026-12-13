@@ -1,0 +1,12 @@
+# U-Net (first stage). Set run.out_dir and training.seed on the command line.
+defaults:
+  - dataset/vietnam
+  - model/vietnam_corrdiff_regression
+  - training/vietnam
+  - _self_
+
+run:
+  out_dir: null
+
+training:
+  seed: 0

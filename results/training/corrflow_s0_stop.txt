@@ -1,0 +1,1 @@
+early stopping at 19,600,128 samples (2,000,000 without improvement); best 0.001300 at 17,600,000 samples

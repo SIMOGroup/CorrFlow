@@ -1,0 +1,200 @@
+{
+  "device": "NVIDIA H100 80GB HBM3",
+  "torch": "2.1.2+cu121",
+  "cuda": "12.1",
+  "cudnn": 8902,
+  "cudnn_benchmark": true,
+  "tf32": false,
+  "host": "worker-0",
+  "hours": 100,
+  "warmup_calls_per_config": 3,
+  "configs": {
+    "unet": {
+      "checkpoint": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "unet",
+      "solver": null,
+      "steps": null,
+      "members": 1,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": null
+    },
+    "corrdet": {
+      "checkpoint": "$CORRFLOW_RUNS/corrdet_s0/best/DetUNet.ema.700160.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "corrdet",
+      "solver": null,
+      "steps": null,
+      "members": 1,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": null
+    },
+    "corrflow_euler1_k1": {
+      "checkpoint": "$CORRFLOW_RUNS/corrflow_s0/best/FlowUNet.ema.17600000.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "corrflow",
+      "solver": "euler",
+      "steps": 1,
+      "members": 1,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": "float64"
+    },
+    "corrflow_euler1_k16": {
+      "checkpoint": "$CORRFLOW_RUNS/corrflow_s0/best/FlowUNet.ema.17600000.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "corrflow",
+      "solver": "euler",
+      "steps": 1,
+      "members": 16,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": "float64"
+    },
+    "corrflow_euler5_k16": {
+      "checkpoint": "$CORRFLOW_RUNS/corrflow_s0/best/FlowUNet.ema.17600000.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "corrflow",
+      "solver": "euler",
+      "steps": 5,
+      "members": 16,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": "float64"
+    },
+    "corrflow_euler10_k16": {
+      "checkpoint": "$CORRFLOW_RUNS/corrflow_s0/best/FlowUNet.ema.17600000.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "corrflow",
+      "solver": "euler",
+      "steps": 10,
+      "members": 16,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": "float64"
+    },
+    "corrflow_euler25_k16": {
+      "checkpoint": "$CORRFLOW_RUNS/corrflow_s0/best/FlowUNet.ema.17600000.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "corrflow",
+      "solver": "euler",
+      "steps": 25,
+      "members": 16,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": "float64"
+    },
+    "corrflow_euler100_k16": {
+      "checkpoint": "$CORRFLOW_RUNS/corrflow_s0/best/FlowUNet.ema.17600000.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "corrflow",
+      "solver": "euler",
+      "steps": 100,
+      "members": 16,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": "float64"
+    },
+    "corrflow_heun5_k16": {
+      "checkpoint": "$CORRFLOW_RUNS/corrflow_s0/best/FlowUNet.ema.17600000.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "corrflow",
+      "solver": "heun",
+      "steps": 5,
+      "members": 16,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": "float64"
+    },
+    "corrflow_heun10_k16": {
+      "checkpoint": "$CORRFLOW_RUNS/corrflow_s0/best/FlowUNet.ema.17600000.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "corrflow",
+      "solver": "heun",
+      "steps": 10,
+      "members": 16,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": "float64"
+    },
+    "corrdiff_heun10_k16": {
+      "checkpoint": "$CORRFLOW_RUNS/corrdiff_s0/best/EDMPrecondSR.ema.9800192.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "corrdiff",
+      "solver": "heun",
+      "steps": 10,
+      "members": 16,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": "float64"
+    },
+    "corrdiff_heun25_k16": {
+      "checkpoint": "$CORRFLOW_RUNS/corrdiff_s0/best/EDMPrecondSR.ema.9800192.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "corrdiff",
+      "solver": "heun",
+      "steps": 25,
+      "members": 16,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": "float64"
+    },
+    "corrdiff_heun50_k16": {
+      "checkpoint": "$CORRFLOW_RUNS/corrdiff_s0/best/EDMPrecondSR.ema.9800192.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "corrdiff",
+      "solver": "heun",
+      "steps": 50,
+      "members": 16,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": "float64"
+    },
+    "corrdiff_heun100_k16": {
+      "checkpoint": "$CORRFLOW_RUNS/corrdiff_s0/best/EDMPrecondSR.ema.9800192.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "corrdiff",
+      "solver": "heun",
+      "steps": 100,
+      "members": 16,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": "float64"
+    },
+    "corrdiff_heun25_k1": {
+      "checkpoint": "$CORRFLOW_RUNS/corrdiff_s0/best/EDMPrecondSR.ema.9800192.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "corrdiff",
+      "solver": "heun",
+      "steps": 25,
+      "members": 1,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": "float64"
+    },
+    "corrdiff_heun50_k1": {
+      "checkpoint": "$CORRFLOW_RUNS/corrdiff_s0/best/EDMPrecondSR.ema.9800192.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "corrdiff",
+      "solver": "heun",
+      "steps": 50,
+      "members": 1,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": "float64"
+    },
+    "corrdiff_published18_k16": {
+      "checkpoint": "$CORRFLOW_RUNS/corrdiff_s0/best/EDMPrecondSR.ema.9800192.pt",
+      "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+      "kind": "corrdiff",
+      "solver": "published",
+      "steps": 18,
+      "members": 16,
+      "precision": "float32",
+      "noise": "member k from seed k (StackedRandomGenerator)",
+      "sampler_state": "float64"
+    }
+  }
+}

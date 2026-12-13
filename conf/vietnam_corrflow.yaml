@@ -1,0 +1,17 @@
+# CorrFlow corrector. Set run.out_dir, training.seed and training.io.regression_checkpoint_path (the U-Net) on the command line.
+defaults:
+  - dataset/vietnam
+  - model/vietnam_corrflow_model
+  - training/vietnam
+  - _self_
+
+run:
+  out_dir: null
+
+model:
+  corrector: flow
+
+training:
+  seed: 0
+  io:
+    regression_checkpoint_path: ???

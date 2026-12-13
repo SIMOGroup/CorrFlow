@@ -1,0 +1,1 @@
+reached the maximum of 20,000,000 samples; best 0.010451 at 19,900,160 samples

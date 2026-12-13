@@ -1,0 +1,7 @@
+# Network of the U-Net (training/models.py: CorrDiff's regression UNet around CorrDiff's backbone).
+name: regression
+hr_mean_conditioning: false
+model_args:
+  model_channels: 64
+  channel_mult: [1, 2, 2]
+  attn_resolutions: [16]

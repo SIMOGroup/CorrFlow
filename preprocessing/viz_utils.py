@@ -1,10 +1,11 @@
-"""Data loading and plotting helpers for Section 7 of preprocess.ipynb.
+"""Data loading and plotting helpers for Section 7 of the earlier preprocessing notebook (release v1.0).
 
 Each figure cell starts with `from viz_utils import *`, so it runs on a fresh
 kernel without the earlier cells. Shared settings (SHOW_PEAK_STAR, SEA_LABEL,
 RAIN_COLORS, ...) live here, so changing one updates every figure. Keep this
 file next to the notebook.
 """
+import os
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -91,9 +92,9 @@ __all__ = [
 
 # Config, duplicated from Section 1 of the notebook so figure cells
 # don't depend on it
-RAW_INPUT_TP     = Path("/path/to/data/era5")
-RAW_OUTPUT_DIR   = Path("/path/to/data/era5_land")
-PROCESSED_OUTPUT = Path("/path/to/data/processed/era5_land")
+RAW_INPUT_TP     = Path(os.environ.get("CORRFLOW_DATA", "/path/to/data") + "/vietnam/input_tp")
+RAW_OUTPUT_DIR   = Path(os.environ.get("CORRFLOW_DATA", "/path/to/data") + "/vietnam/output")
+PROCESSED_OUTPUT = Path(os.environ.get("CORRFLOW_DATA", "/path/to/data") + "/vietnam_tp_v2/processed/output")
 
 LAT_MIN, LAT_MAX = 5.8, 25.0
 LON_MIN, LON_MAX = 102.0, 118.0
@@ -338,7 +339,7 @@ def compute_annual_stats(years=ALL_YEARS):
         p99 = float(tp.quantile(0.99))
         p999 = float(tp.quantile(0.999))
         max_val = float(tp.max())
-        wet_frac = float((tp > 0.1).sum() / tp.notnull().sum())   # land cells only (tp is NaN over the sea)
+        wet_frac = float((tp > 0.1).mean())
 
         flat_idx = tp.argmax(dim=["time", "latitude", "longitude"])
         t_max = str(tp.time.values[int(flat_idx["time"])])[:16]

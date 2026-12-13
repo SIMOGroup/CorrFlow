@@ -1,0 +1,20 @@
+{
+ "unet": "$CORRFLOW_RUNS/unet_s0/best/UNet.ema.1800192.pt",
+ "hours": 2000,
+ "seed": 2026,
+ "floor": 0.1,
+ "wet_mm": 0.1,
+ "corr_cells": 2.0,
+ "wet": {
+  "cells": 5845873,
+  "rms_residual": 0.10475245710036452,
+  "rms_s1": 0.6983316592296339
+ },
+ "dry": {
+  "cells": 17894127,
+  "rms_residual": 0.014325138131150007,
+  "rms_s1": 0.11399195654224376,
+  "rms_synthetic": 0.017099235556140582
+ },
+ "scale": 0.1500038781227854
+}

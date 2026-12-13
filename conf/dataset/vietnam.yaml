@@ -1,0 +1,7 @@
+# The dataset (training/dataset.py), built by preprocessing/build_dataset.py. Training years; validation uses 2024
+# (conf/vietnam_selection.yaml).
+data_path:  ${oc.env:CORRFLOW_DATA,/path/to/data}/vietnam_tp_v2/vietnam_data.zarr
+stats_path: ${oc.env:CORRFLOW_DATA,/path/to/data}/vietnam_tp_v2/stats.json
+time_range: [2017, 2023]
+input_variables: ['tp_coarse']
+output_variables: ['tp']

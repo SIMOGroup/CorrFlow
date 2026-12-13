@@ -1,19 +1,22 @@
-"""Download independent rainfall references (IMERG V07, GSMaP v8 gauge) over Vietnam from Earth Engine.
+"""Download independent rainfall references (IMERG V07, GSMaP v8 gauge, CHIRPS daily) over Vietnam from Earth Engine.
 
-An independent check of ERA5-Land and of the downscaled fields. Both products sit on the same global 0.1° grid (cell edges on whole tenths of a degree);
-the box below is cut on that native grid, so nothing is resampled here.
+Observation-based references, independent of ERA5-Land, for checking ERA5-Land and the downscaled fields. IMERG
+and GSMaP sit on the same global 0.1° grid (cell edges on whole tenths of a degree), CHIRPS on a 0.05° grid; the
+box below is cut on each native grid, so nothing is resampled here.
 
 - IMERG V07 (NASA/GPM_L3/IMERG_V07), band `precipitation` (mm/hr), half-hourly. Status
-  "permanent" = Final run (monthly gauge calibration); "provisional" = Late run. In October 2026
-  the Final run reached 2025-09-30, so Oct–Dec 2025 were Late run; the status of every step is
-  saved so the evaluation can separate them.
+  "permanent" = Final run (monthly gauge calibration); "provisional" = Late run. On 15 Oct 2026
+  NASA had the Final run up to 2025-09-30 only, so Oct–Dec 2025 are Late run; the status of every
+  step is saved so the evaluation can separate them.
 - GSMaP v8 (JAXA/GPM_L3/GSMaP/v8/operational), bands `hourlyPrecipRateGC` (gauge-adjusted with
   NOAA CPC daily gauges) and `hourlyPrecipRate` (satellite only), mm/hr, hourly; all 2024–2025
-  steps were "permanent" (standard MVK product) in October 2026.
+  steps were "permanent" (standard MVK product) on 15 Oct 2026.
+- CHIRPS v2.0 daily (UCSB-CHG/CHIRPS/DAILY), band `precipitation` (mm/day), one image per day, blended with
+  station data; native 0.05° grid (cell edges on multiples of 0.05°), so 420 x 360 cells over the same box.
 
 One file per UTC day: <out>/<product>/YYYYMMDD.npz with
-  precip (n_steps, [n_bands,] 210, 180) float32 mm/hr, rows north to south (25.95 to 5.05°N),
-  columns west to east (101.05 to 118.95°E); time_start (n_steps,) int64 ms since 1970 (UTC, start of
+  precip (n_steps, [n_bands,] ny, nx) float32 (IMERG, GSMaP: mm/hr on 210 x 180 cells, 25.95 … 5.05°N,
+  101.05 … 118.95°E; CHIRPS: mm/day on 420 x 360 cells), rows north→south, columns west→east; time_start (n_steps,) int64 ms since 1970 (UTC, start of
   the accumulation period); status (n_steps,) str; lat, lon (cell centres); bands.
 Existing day files are skipped, so the job can be rerun to resume.
 
@@ -32,15 +35,22 @@ PRODUCTS = {
     "imerg": dict(collection="NASA/GPM_L3/IMERG_V07", bands=["precipitation"], steps_per_day=48),
     "gsmap": dict(collection="JAXA/GPM_L3/GSMaP/v8/operational",
                   bands=["hourlyPrecipRateGC", "hourlyPrecipRate"], steps_per_day=24),
+    "chirps": dict(collection="UCSB-CHG/CHIRPS/DAILY", bands=["precipitation"], steps_per_day=1, res=0.05),
 }
-# Box on the native 0.1° grid: 5–26°N, 101–119°E (target grid 5.9–25.0°N, 102.1–118.0°E + margin)
-WEST, NORTH, NX, NY, RES = 101.0, 26.0, 180, 210, 0.1
-GRID = {"dimensions": {"width": NX, "height": NY},
-        "affineTransform": {"scaleX": RES, "shearX": 0, "translateX": WEST,
-                            "shearY": 0, "scaleY": -RES, "translateY": NORTH},
-        "crsCode": "EPSG:4326"}
-LAT = np.round(NORTH - RES * (np.arange(NY) + 0.5), 2).astype(np.float32)
-LON = np.round(WEST + RES * (np.arange(NX) + 0.5), 2).astype(np.float32)
+# Box on each product's native grid: 5–26°N, 101–119°E (target grid 5.9–25.0°N, 102.1–118.0°E + margin)
+WEST, NORTH, EAST, SOUTH = 101.0, 26.0, 119.0, 5.0
+
+
+def native_grid(res):
+    """Earth Engine grid, size and cell centres of the box at resolution res."""
+    nx, ny = int(round((EAST - WEST) / res)), int(round((NORTH - SOUTH) / res))
+    grid = {"dimensions": {"width": nx, "height": ny},
+            "affineTransform": {"scaleX": res, "shearX": 0, "translateX": WEST,
+                                "shearY": 0, "scaleY": -res, "translateY": NORTH},
+            "crsCode": "EPSG:4326"}
+    lat = np.round(NORTH - res * (np.arange(ny) + 0.5), 3).astype(np.float32)
+    lon = np.round(WEST + res * (np.arange(nx) + 0.5), 3).astype(np.float32)
+    return grid, nx, ny, lat, lon
 
 
 def fetch_day(product, day, out_dir, retries=6):
@@ -49,6 +59,7 @@ def fetch_day(product, day, out_dir, retries=6):
     if os.path.exists(path):
         return day, None, "exists"
     spec = PRODUCTS[product]
+    grid, NX, NY, lat, lon = native_grid(spec.get("res", 0.1))
     t0 = ee.Date(day.isoformat())
     col = (ee.ImageCollection(spec["collection"]).filterDate(t0, t0.advance(1, "day"))
            .sort("system:time_start").select(spec["bands"]))
@@ -60,7 +71,7 @@ def fetch_day(product, day, out_dir, retries=6):
             if n == 0:
                 return day, 0, "no images"
             arr = ee.data.computePixels({"expression": col.toBands(),
-                                         "fileFormat": "NUMPY_NDARRAY", "grid": GRID})
+                                         "fileFormat": "NUMPY_NDARRAY", "grid": grid})
             names = arr.dtype.names               # "<index>_<band>", in collection order
             stack = np.stack([arr[nm] for nm in names]).astype(np.float32)   # (n*b, NY, NX)
             nb = len(spec["bands"])
@@ -68,8 +79,9 @@ def fetch_day(product, day, out_dir, retries=6):
             if nb == 1:
                 stack = stack[:, 0]
             tmp = path + ".tmp.npz"
+            status = meta["s"] if len(meta["s"]) == n else [""] * n
             np.savez_compressed(tmp, precip=stack, time_start=np.array(meta["t"], dtype=np.int64),
-                                status=np.array(meta["s"]), lat=LAT, lon=LON,
+                                status=np.array(status), lat=lat, lon=lon,
                                 bands=np.array(spec["bands"]), collection=spec["collection"])
             os.replace(tmp, path)
             msg = "" if n == spec["steps_per_day"] else f"expected {spec['steps_per_day']}"
@@ -86,9 +98,8 @@ def main():
     ap.add_argument("--product", choices=list(PRODUCTS), required=True)
     ap.add_argument("--start", default="2024-01-01")
     ap.add_argument("--end", default="2026-01-01", help="exclusive")
-    ap.add_argument("--out", required=True, help="the satellite folder, $CORRFLOW_DATA/satellite")
-    ap.add_argument("--project", default=os.environ.get("EE_PROJECT"),
-                    help="Google Cloud project with Earth Engine access (default: $EE_PROJECT)")
+    ap.add_argument("--out", default=os.environ.get("CORRFLOW_DATA", "/path/to/data") + "/independent")
+    ap.add_argument("--project", default=os.environ.get("EE_PROJECT"), help="Google Cloud project with Earth Engine")
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
 
@@ -97,7 +108,7 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     d0, d1 = dt.date.fromisoformat(args.start), dt.date.fromisoformat(args.end)
     days = [d0 + dt.timedelta(i) for i in range((d1 - d0).days)]
-    print(f"{args.product}: {len(days)} days into {out_dir}", flush=True)
+    print(f"{args.product}: {len(days)} days → {out_dir}", flush=True)
 
     failed, short = [], []
     with ThreadPoolExecutor(args.workers) as pool:

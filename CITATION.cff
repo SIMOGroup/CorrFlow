@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this code or the trained models, please cite the paper and this repository."
+title: "CorrFlow: one-step residual flow matching for probabilistic precipitation downscaling"
+version: "2.0"
+type: software
+license: Apache-2.0
+repository-code: "https://github.com/SIMOGroup/CorrFlow"
+authors:
+  - family-names: Huynh
+    given-names: Khai T.
+  - family-names: Nguyen
+    given-names: Duong Q.
+  - family-names: Tran
+    given-names: Ngoc Hong
+  - family-names: Nguyen-Xuan
+    given-names: H.
+preferred-citation:
+  type: article
+  title: "One-step residual flow matching for probabilistic precipitation downscaling: accuracy, dispersion and cost"
+  authors:
+    - family-names: Huynh
+      given-names: Khai T.
+    - family-names: Nguyen
+      given-names: Duong Q.
+    - family-names: Tran
+      given-names: Ngoc Hong
+    - family-names: Nguyen-Xuan
+      given-names: H.

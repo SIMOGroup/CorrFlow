@@ -1,0 +1,29 @@
+{
+  "data": "$CORRFLOW_DATA/vietnam_tp_v2/vietnam_data.zarr",
+  "land_cells": 11870,
+  "grid": [
+    192,
+    160
+  ],
+  "hours": 78888,
+  "tau99_train_mm": 3.312706708908081,
+  "share_land_values_at_most_0.1mm": {
+    "all_years": 0.7457126211030887,
+    "train_years": 0.7462588234169597
+  },
+  "smallest_annual_max_mm": 34.451718891645186,
+  "record_2024_05_30_15utc_mm": 65.4156912107699,
+  "heavy_2025": {
+    "hours": 2711,
+    "of": 8760,
+    "share": 0.30947488584474886
+  },
+  "broad": {
+    "train": 1497,
+    "val": 1000,
+    "test": 1999
+  },
+  "broad_val_hours_in_excluded_period": 379,
+  "broad_source": "data/hours/sample_idxs.json",
+  "broad_seed": 1234
+}

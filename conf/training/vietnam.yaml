@@ -1,0 +1,19 @@
+# Training settings shared by every model (training/train.py). Durations in samples (1 sample = 1 hour).
+hp:
+    training_duration: 20000000     # maximum
+    total_batch_size: 256
+    batch_size_per_gpu: 64
+    lr: 0.0002
+    lr_rampup: 2000000              # linear warm-up, then constant
+    grad_clip_threshold: null
+    ema_halflife: 500000            # EMA of the weights, as CorrDiff (EDM)
+    ema_rampup_ratio: 0.05          # half-life at most 5% of the samples seen so far (EDM)
+perf:
+    fp_optimizations: amp-bf16
+    dataloader_workers: 6
+    songunet_checkpoint_level: 0
+io:
+    print_progress_freq: 1000
+    validation_freq: 100000         # validation of the EMA weights (conf/vietnam_selection.yaml)
+    checkpoint_freq: 1000000        # EMA and raw weights kept, never overwritten; raw weights validated too
+    patience: 2000000               # early stopping: no improvement for this many samples

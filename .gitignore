@@ -1,19 +1,15 @@
-# Data
+# Data and outputs (the small files in data/ and results/ are part of the repository)
 *.zarr/
 *.nc
 *.npz
-*.csv
+outputs/
+logs/
 
-# Checkpoints
+# Checkpoints (attached to the GitHub releases)
 *.pth
 *.ckpt
 *.mdlus
 *.pt
-
-# Outputs
-outputs/
-*.log
-*.err
 
 # Python
 __pycache__/

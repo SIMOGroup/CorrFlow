@@ -1,0 +1,479 @@
+{
+ "stores": {
+  "first": "$CORRFLOW_DATA/vietnam_train_tp_only",
+  "v2": "$CORRFLOW_DATA/vietnam_tp_v2"
+ },
+ "errors": [],
+ "raw_era5": {
+  "tp_units": [
+   "m"
+  ],
+  "expver": {
+   "era5_sl_tp_2017.nc": [
+    "0001"
+   ],
+   "era5_sl_tp_2018.nc": [
+    "0001"
+   ],
+   "era5_sl_tp_2019.nc": [
+    "0001"
+   ],
+   "era5_sl_tp_2020.nc": [
+    "0001"
+   ],
+   "era5_sl_tp_2021.nc": [
+    "0001"
+   ],
+   "era5_sl_tp_2022.nc": [
+    "0001"
+   ],
+   "era5_sl_tp_2023.nc": [
+    "0001"
+   ],
+   "era5_sl_tp_2024.nc": [
+    "0001"
+   ],
+   "era5_sl_tp_2025.nc": [
+    "0001"
+   ]
+  }
+ },
+ "raw_era5_land": {
+  "tp_units": [
+   "m"
+  ],
+  "expver": {
+   "era5_land_tp_2017_01.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2017_02.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2017_03.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2017_04.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2017_05.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2017_06.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2017_07.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2017_08.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2017_09.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2017_10.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2017_11.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2017_12.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2018_01.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2018_02.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2018_03.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2018_04.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2018_05.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2018_06.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2018_07.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2018_08.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2018_09.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2018_10.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2018_11.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2018_12.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2019_01.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2019_02.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2019_03.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2019_04.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2019_05.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2019_06.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2019_07.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2019_08.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2019_09.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2019_10.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2019_11.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2019_12.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2020_01.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2020_02.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2020_03.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2020_04.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2020_05.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2020_06.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2020_07.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2020_08.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2020_09.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2020_10.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2020_11.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2020_12.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2021_01.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2021_02.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2021_03.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2021_04.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2021_05.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2021_06.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2021_07.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2021_08.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2021_09.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2021_10.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2021_11.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2021_12.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2022_01.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2022_02.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2022_03.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2022_04.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2022_05.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2022_06.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2022_07.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2022_08.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2022_09.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2022_10.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2022_11.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2022_12.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2023_01.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2023_02.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2023_03.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2023_04.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2023_05.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2023_06.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2023_07.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2023_08.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2023_09.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2023_10.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2023_11.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2023_12.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2024_01.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2024_02.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2024_03.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2024_04.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2024_05.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2024_06.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2024_07.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2024_08.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2024_09.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2024_10.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2024_11.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2024_12.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2025_01.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2025_02.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2025_03.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2025_04.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2025_05.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2025_06.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2025_07.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2025_08.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2025_09.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2025_10.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2025_11.nc": [
+    "0001"
+   ],
+   "era5_land_tp_2025_12.nc": [
+    "0001",
+    "0005"
+   ]
+  }
+ },
+ "balance_first": {
+  "months": 108,
+  "days": 3286,
+  "cell_days": 39004820,
+  "max_abs_mm": 26.50217506317283,
+  "gt_0p01mm": 215915,
+  "gt_0p1mm": 77471,
+  "gt_1mm": 13527,
+  "sum_diff_mm": -54530.947270094584,
+  "sum_total_mm": 200390064.5304114
+ },
+ "balance_v2": {
+  "months": 108,
+  "days": 3286,
+  "cell_days": 39004820,
+  "max_abs_mm": 0.00011099640584566473,
+  "gt_0p01mm": 0,
+  "gt_0p1mm": 0,
+  "gt_1mm": 0,
+  "sum_diff_mm": 104.63735885333385,
+  "sum_total_mm": 200390064.5304114
+ },
+ "eval_sets": {
+  "saved": {
+   "Q90_MM": 0.5148220658302307,
+   "Q99_MM": 3.3122003078460693,
+   "heavy_hours": {
+    "train": 17237,
+    "val": 2856,
+    "test": 2711
+   }
+  },
+  "first": {
+   "Q90_MM": 0.5148220658302307,
+   "Q99_MM": 3.3122003078460693,
+   "heavy_hours": {
+    "train": 17237,
+    "val": 2856,
+    "test": 2711
+   },
+   "same_hours_as_saved": {
+    "train": true,
+    "val": true,
+    "test": true
+   },
+   "added_vs_saved": {
+    "train": [],
+    "val": [],
+    "test": []
+   },
+   "removed_vs_saved": {
+    "train": [],
+    "val": [],
+    "test": []
+   }
+  },
+  "v2": {
+   "Q90_MM": 0.5150008797645569,
+   "Q99_MM": 3.312706708908081,
+   "heavy_hours": {
+    "train": 17242,
+    "val": 2857,
+    "test": 2711
+   },
+   "same_hours_as_saved": {
+    "train": false,
+    "val": false,
+    "test": false
+   },
+   "added_vs_saved": {
+    "train": [
+     4561,
+     8041,
+     20017,
+     27313,
+     29929,
+     42097,
+     51553,
+     55297,
+     58489
+    ],
+    "val": [
+     66889,
+     67249
+    ],
+    "test": [
+     72937
+    ]
+   },
+   "removed_vs_saved": {
+    "train": [
+     1615,
+     40146,
+     50938,
+     58692
+    ],
+    "val": [
+     66838
+    ],
+    "test": [
+     75716
+    ]
+   }
+  }
+ },
+ "seconds": 204
+}
